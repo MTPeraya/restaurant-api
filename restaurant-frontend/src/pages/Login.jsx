@@ -24,25 +24,26 @@ export default function Login() {
   }
 
   return (
-    <div style={{ padding: 20 }}>
-      <h2>Login</h2>
-      <form onSubmit={handleLogin}>
+    <div style={{ padding: "2rem", maxWidth: 400, margin: "0 auto" }}>
+      <h1>Login</h1>
+      <form
+        onSubmit={handleLogin}
+        style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}
+      >
         <input
           type="text"
-          placeholder="username"
+          placeholder="Username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           required
         />
-        <br />
         <input
           type="password"
-          placeholder="password"
+          placeholder="Password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <br />
         <button type="submit">Login</button>
       </form>
       <p style={{ marginTop: "1rem" }}>
@@ -51,7 +52,7 @@ export default function Login() {
           Register here
         </a>
       </p>
-      <h2>Google Login</h2>
+      <h2 style={{ marginTop: "1.5rem", fontSize: "1.1rem" }}>Google Login</h2>
       <GoogleLoginButton />
     </div>
   );
