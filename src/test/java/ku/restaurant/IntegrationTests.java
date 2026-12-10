@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -18,6 +19,8 @@ import java.nio.file.Path;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -34,6 +37,9 @@ class IntegrationTests {
 
     @Autowired
     private RestaurantRepository restaurantRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private MockMvc mockMvc;
 
@@ -147,7 +153,8 @@ class IntegrationTests {
         mockMvc.perform(get("/api/restaurants")
                         .header("Authorization", "Bearer " + userToken))
                 .andExpect(status().isOk())
-                .andExpect(content().json("[]"));
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(0));
 
         // USER cannot POST restaurant -> 403
         mockMvc.perform(post("/api/restaurants")
@@ -219,5 +226,19 @@ class IntegrationTests {
         String logContent = Files.readString(logFile);
         assertTrue(logContent.contains("ROLE_USER"), "Log should record ROLE_USER on login");
         assertTrue(logContent.contains("ROLE_ADMIN"), "Log should record ROLE_ADMIN on login");
+    }
+
+    @Test
+    void userNameIsEncryptedInDatabaseAndDecryptedOnRead() throws Exception {
+        signupAndLogin("Jenny", "jenny", "password123", false);
+
+        String rawDbName = jdbcTemplate.queryForObject(
+                "SELECT name FROM user_info WHERE username = 'jenny'",
+                String.class
+        );
+        assertNotEquals("Jenny", rawDbName, "Name in database should be encrypted");
+
+        User user = userRepository.findByUsername("jenny");
+        assertEquals("Jenny", user.getName(), "Name read through JPA should be decrypted");
     }
 }
