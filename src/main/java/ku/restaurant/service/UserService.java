@@ -25,6 +25,10 @@ public class UserService {
         return userRepository.existsByUsername(username);
     }
 
+    public User findByUsername(String username) {
+        return userRepository.findByUsername(username);
+    }
+
     public void createUser(SignupRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new EntityExistsException("Error: Username is already taken!");
@@ -34,7 +38,23 @@ public class UserService {
         dao.setPassword(encoder.encode(request.getPassword()));
         dao.setName(request.getName());
         dao.setRole("ROLE_USER");
+        dao.setProvider("LOCAL");
         dao.setCreatedAt(Instant.now());
         userRepository.save(dao);
+    }
+
+    public User findOrCreateGoogleUser(String email, String name) {
+        User user = userRepository.findByUsername(email);
+        if (user == null) {
+            User dao = new User();
+            dao.setUsername(email);
+            dao.setName(name);
+            dao.setPassword(encoder.encode("NO_PASSWORD"));
+            dao.setRole("ROLE_USER");
+            dao.setProvider("GOOGLE");
+            dao.setCreatedAt(Instant.now());
+            user = userRepository.save(dao);
+        }
+        return user;
     }
 }
