@@ -129,3 +129,8 @@ cd restaurant-frontend && npm run build
 | `POST` | `/api/restaurants` | `ROLE_ADMIN` | Create a restaurant |
 | `PUT` | `/api/restaurants` | `ROLE_ADMIN` | Update a restaurant |
 | `DELETE` | `/api/restaurants/{id}` | `ROLE_ADMIN` | Delete a restaurant by UUID |
+
+
+---
+## Notes 📝
+> For running Google OAuth and PostgreSQL in `dev` profile locally, ensure real credentials (`GOOGLE_CLIENT_ID`, `VITE_GOOGLE_CLIENT_ID`, and PostgreSQL connection values) are populated in your local `.env` files (placeholders are documented in `.env.example` and `restaurant-frontend/.env.example`).
